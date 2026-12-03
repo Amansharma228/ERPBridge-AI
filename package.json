@@ -9,18 +9,23 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test test/server.test.mjs"
+    "test": "npm run build && node --test test/server.test.mjs test/draft-server.test.mjs test/review-utils.test.mjs",
+    "dashboard:api": "npm run build && node dist/dashboard-api.js",
+    "dashboard:web": "npm --prefix dashboard run dev",
+    "dashboard:build": "npm --prefix dashboard run build"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "ollama": "^0.6.4",
     "pg": "^8.16.0",
-    "zod": "^4.1.0"
+    "zod": "^4.1.0",
+    "express": "^5.1.0",
+    "@modelcontextprotocol/client": "^2.4.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.15.0",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "@types/express": "^5.0.0"
   }
 }
