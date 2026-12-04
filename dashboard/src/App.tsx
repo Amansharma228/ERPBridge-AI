@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -236,7 +238,15 @@ useEffect(() => {
     <div className="assistant-layout"><Card className="chat-shell"><div className="chat-title"><div className="chat-avatar"><Sparkles size={20}/></div><div><strong>ERPBridge Copilot</strong><span><span className="live-dot"/> LOCAL QWEN · READ-ONLY MCP</span></div><span className="ml-auto">ALPHA</span></div>
         <div className="messages">{messages.map((m,i)=><motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:0.3}} key={i} className={`message ${m.role==='user'?'from-user':'from-ai'} ${m.error?'message-error':''}`}>
           <div className="message-icon">{m.role==='user'?<UserRound size={15}/>:<BrainCircuit size={15}/>}</div>
-          <div className="message-body"><span className="message-author">{m.role==='user'?'YOU':'ERPBRIDGE INTELLIGENCE'}</span><div className="message-text">{m.content}</div>
+          <div className="message-body"><span className="message-author">{m.role==='user'?'YOU':'ERPBRIDGE INTELLIGENCE'}</span><div className="message-text">
+  {m.role === "assistant" ? (
+    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+      {m.content}
+    </ReactMarkdown>
+  ) : (
+    m.content
+  )}
+</div>
             {Boolean(m.trace?.length)&&<div className="tool-trace">{m.trace?.map((t,j)=><span key={j}><Database size={12}/>{t.tool}{t.description!==t.tool.replace(/_/g,' ')?` · ${t.description}`:''}</span>)}</div>}
           </div>
         </motion.div>)}{busy&&<div className="thinking"><span/><span/><span/> Thinking with local MCP tools…</div>}<div ref={bottom}/></div>

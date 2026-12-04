@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { fileURLToPath } from 'node:url';
 import { isReorderQuantityQuestion, formatVerifiedReorderReport } from './reorder-report.js';
+import { isLowStockTableQuestion, formatVerifiedLowStockTable } from './low-stock-table.js';
 
 const ALLOWED = new Set(['get_inventory','find_low_stock','get_supplier','suggest_reorder']);
 const MODEL = process.env.OLLAMA_MODEL || 'qwen3:1.7b';
@@ -50,6 +51,26 @@ export async function answerDashboardQuestion(question: string, history: ChatTur
       } catch (error) {
         console.error('ERPBridge reorder validation failed:', error instanceof Error ? error.message : 'unknown');
         return { answer: 'The ERP reorder tool returned incomplete or inconsistent data. No quantity was estimated.', trace, model: MODEL };
+      }
+    }
+
+    // Tiny local models can output malformed Markdown tables. If the user
+    // explicitly requests a low-stock table, derive the Markdown directly from
+    // verified read-only MCP data instead of asking the model to format it.
+    if (isLowStockTableQuestion(question)) {
+      if (!tools.some(t => t.name === 'find_low_stock')) {
+        return { answer: 'The low-stock MCP tool is unavailable.', trace, model: MODEL };
+      }
+      const result = await client.callTool({ name: 'find_low_stock', arguments: { limit: 100 } });
+      trace.push({ tool: 'find_low_stock', status: result.isError ? 'error' : 'ok', description: 'Verified low-stock inventory table' });
+      if (result.isError) {
+        return { answer: 'The ERP inventory tool could not retrieve verified low-stock data.', trace, model: MODEL };
+      }
+      try {
+        return { answer: formatVerifiedLowStockTable(result.structuredContent), trace, model: MODEL };
+      } catch (error) {
+        console.error('ERPBridge inventory validation failed:', error instanceof Error ? error.message : 'unknown');
+        return { answer: 'The ERP tool returned inconsistent inventory data, so no table was generated.', trace, model: MODEL };
       }
     }
 

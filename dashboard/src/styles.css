@@ -12,3 +12,78 @@
 @media(max-width:790px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);transition:transform .25s ease;box-shadow:12px 0 50px #0007;width:260px;z-index:50}.sidebar.mobile-open{transform:translateX(0)}.mobile-scrim{display:block;position:fixed;inset:0;background:#0009;z-index:45}.mobile-close,.mobile-menu{display:grid;place-items:center;background:transparent;border:0;color:#afb9cc}.mobile-close{position:absolute;right:12px;top:34px}.topbar{padding:0 16px;height:66px}.topbar-left{gap:8px}.topbar-left strong{max-width:175px;overflow:hidden;text-overflow:ellipsis}.topbar .search-box{display:none}.topbar .refresh-btn{display:none}.content-wrap{padding:22px 15px 0}.hero-deco{display:none}.hero-head h1{font-size:36px}.metrics{gap:10px}.metric-card{min-height:124px;padding:15px}.metric-value{font-size:29px}.overview-grid,.analytics-grid,.two-col-main{gap:13px}.panel-head{padding:19px 17px 0}.priority-list{padding:10px 17px}.panel-action{width:calc(100% - 34px);margin:0 17px 17px}.network{margin:10px 12px 13px}.table-header,.inventory-row{grid-template-columns:minmax(150px,1fr) 70px 80px 12px;gap:6px;padding-left:12px;padding-right:12px}.item-progress,.table-header-stock{display:none}.item-name strong{font-size:10px}.item-name{padding-left:41px}.inventory-row .item-count{font-size:12px}.item-risk{font-size:7px;padding:5px}.orders-header,.order-row{grid-template-columns:100px 1fr 45px 75px;gap:7px;padding-left:10px;padding-right:10px}.orders-header>span:last-child,.order-row>svg{display:none}.order-row{font-size:10px}.site-footer{flex-wrap:wrap;gap:9px}.site-footer>span:nth-child(2){width:100%;order:3}.assistant-side{grid-template-columns:1fr}}
 @media(max-width:500px){.topbar-path,.topbar-left>svg{display:none}.topbar .status-pill{padding:7px 8px;letter-spacing:0}.metrics{grid-template-columns:1fr 1fr}.metric-top{font-size:10px}.metric-note{font-size:9px}.metric-value{font-size:26px}.hero-head h1{font-size:30px}.panel-head{flex-wrap:wrap}.pipeline-content{flex-direction:column;padding:0 15px 15px}.pipeline-legend{width:100%;display:flex;gap:12px}.pipeline-legend>div{flex:1}.chart-legend{gap:8px}.chart-legend span{font-size:9px}.inventory-row,.table-header{grid-template-columns:minmax(140px,1fr) 70px 74px;gap:8px}.inventory-row .row-chevron,.table-header span:last-child{display:none}.item-count{white-space:nowrap}.filter-tabs button{padding:7px;font-size:9px}.toolbar-count{font-size:8px}.chat-shell{height:620px}.messages{padding:15px}.section-heading h2{font-size:28px}.procurement-kpis{gap:9px}.procurement-kpis>div{padding:15px}.notice-label{display:none}.orders-header,.order-row{grid-template-columns:95px 1fr 75px}.orders-header span:nth-child(3),.order-row span:nth-child(3){display:none}.event-item time{max-width:77px;white-space:normal;text-align:right}.network-large{margin:9px;height:470px;min-height:470px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* Phase 5: AI Copilot Markdown */
+
+.message.from-ai .message-text {
+  white-space: normal;
+  overflow-x: auto;
+}
+
+.message-text p {
+  margin: 0 0 12px;
+}
+
+.message-text p:last-child {
+  margin-bottom: 0;
+}
+
+.message-text strong {
+  color: #f1eaff;
+  font-weight: 700;
+}
+
+.message-text ul,
+.message-text ol {
+  margin: 10px 0;
+  padding-left: 22px;
+}
+
+.message-text li {
+  margin: 5px 0;
+}
+
+.message-text h1,
+.message-text h2,
+.message-text h3 {
+  color: #e5d9ff;
+  margin: 14px 0 8px;
+  line-height: 1.4;
+}
+
+.message-text code {
+  background: #302b46;
+  color: #c6b2ff;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.message-text pre {
+  background: #101522;
+  padding: 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.message-text pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.message-text table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 11px;
+}
+
+.message-text th,
+.message-text td {
+  border: 1px solid #3c425b;
+  padding: 8px;
+  text-align: left;
+}
+
+.message-text th {
+  background: #29253e;
+  color: #e4d8ff;
+}
