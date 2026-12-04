@@ -2,6 +2,21 @@
 
 # ERPBridge AI
 
+
+## 🎥 Live Project Demonstration
+
+[▶ Watch ERPBridge AI — Full Project Demo](https://youtu.be/IDxyWM280w8)
+
+This demonstration showcases:
+- Real-time inventory monitoring
+- MCP-powered AI Copilot using Ollama and Qwen
+- Supplier intelligence and verified reorder recommendations
+- Interactive 3D supply network
+- Procurement workflows and audit logging
+
+**Note:** The demonstration uses fictional ERP data.
+
+
 ### Inventory intelligence, assisted procurement, and traceable decisions — in one local command center.
 
 **React · TypeScript · Node.js · Model Context Protocol · PostgreSQL · Ollama · Three.js**
