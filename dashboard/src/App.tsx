@@ -16,6 +16,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
 import SupplyNetwork from './components/SupplyNetwork';
+import { ThinkingIndicator, ToolActivity } from './components/CopilotActivity';
 import { asNumber, compact, niceDate, previewData, statusClass,
   type AuditEvent, type DashboardData, type Inventory, type PurchaseOrder } from './data';
 
@@ -212,17 +213,31 @@ function AssistantPage({live}:{live:boolean}) {
   const [messages,setMessages] = useState<Message[]>([{role:'assistant',content:'Welcome to ERPBridge Intelligence. I can inspect inventory, suppliers, and reorder recommendations using our read-only MCP tools. What would you like to know?'}]);
   const [question,setQuestion]=useState('');
   const [busy,setBusy]=useState(false);
-  const bottom=useRef<HTMLDivElement>(null);
-  
-useEffect(() => {
-  bottom.current?.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
-}, [messages, busy]);
-
+  const chatScroll = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
+  const [showJump, setShowJump] = useState(false);
+  useEffect(() => {
+    if (followLatest.current && chatScroll.current) {
+      const box = chatScroll.current;
+      box.scrollTop = box.scrollHeight;
+    }
+  }, [messages, busy]);
+  const trackChatScroll = () => {
+    const box = chatScroll.current;
+    if (!box) return;
+    const isReadingEarlier = box.scrollHeight - box.scrollTop - box.clientHeight > 90;
+    followLatest.current = !isReadingEarlier;
+    setShowJump(isReadingEarlier);
+  };
+  const jumpToLatest = () => {
+    followLatest.current = true;
+    setShowJump(false);
+    if (chatScroll.current) chatScroll.current.scrollTo({top: chatScroll.current.scrollHeight, behavior: 'smooth'});
+  };
   const ask=async (text=question)=>{
     const query=text.trim();if(!query||busy)return;
+    followLatest.current = true;
+    setShowJump(false);
     const history = messages.filter(m=>!m.error).slice(-8).map(m=>({role:m.role,content:m.content}));
     setMessages(old=>[...old,{role:'user',content:query}]);setQuestion('');setBusy(true);
     try {
@@ -236,7 +251,7 @@ useEffect(() => {
   const submit=(e:FormEvent)=>{e.preventDefault();void ask();};
   return <motion.div className="page assistant-page" {...fadeUp}><SectionHeading kicker="COGNITIVE / OPERATIONS" title="Ask better questions." caption="Your local Qwen model can interpret requests and query the read-only MCP server. No external paid AI API."/>
     <div className="assistant-layout"><Card className="chat-shell"><div className="chat-title"><div className="chat-avatar"><Sparkles size={20}/></div><div><strong>ERPBridge Copilot</strong><span><span className="live-dot"/> LOCAL QWEN · READ-ONLY MCP</span></div><span className="ml-auto">ALPHA</span></div>
-        <div className="messages">{messages.map((m,i)=><motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:0.3}} key={i} className={`message ${m.role==='user'?'from-user':'from-ai'} ${m.error?'message-error':''}`}>
+        <div className="messages" ref={chatScroll} onScroll={trackChatScroll} role="log" aria-label="AI conversation">{messages.map((m,i)=><motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:0.3}} key={i} className={`message ${m.role==='user'?'from-user':'from-ai'} ${m.error?'message-error':''}`}>
           <div className="message-icon">{m.role==='user'?<UserRound size={15}/>:<BrainCircuit size={15}/>}</div>
           <div className="message-body"><span className="message-author">{m.role==='user'?'YOU':'ERPBRIDGE INTELLIGENCE'}</span><div className="message-text">
   {m.role === "assistant" ? (
@@ -247,9 +262,10 @@ useEffect(() => {
     m.content
   )}
 </div>
-            {Boolean(m.trace?.length)&&<div className="tool-trace">{m.trace?.map((t,j)=><span key={j}><Database size={12}/>{t.tool}{t.description!==t.tool.replace(/_/g,' ')?` · ${t.description}`:''}</span>)}</div>}
+            <ToolActivity trace={m.trace}/>
           </div>
-        </motion.div>)}{busy&&<div className="thinking"><span/><span/><span/> Thinking with local MCP tools…</div>}<div ref={bottom}/></div>
+        </motion.div>)}<AnimatePresence>{busy&&<ThinkingIndicator key="waiting"/>}</AnimatePresence></div>
+        {showJump&&<button type="button" className="jump-to-latest" onClick={jumpToLatest}>↓ Jump to latest</button>}
         <form className="chat-input" onSubmit={submit}><input value={question} onChange={e=>setQuestion(e.target.value)} disabled={busy} maxLength={800} placeholder="Ask about stock, suppliers, reorder suggestions..." aria-label="Ask ERPBridge AI a question"/><button type="submit" disabled={busy||!question.trim()} aria-label="Send question"><Send size={19}/></button></form>
         <div className="chat-disclaimer">{live?'Connected to PostgreSQL':'Preview mode: connect your local dashboard API + Ollama to enable responses'} · No purchase approvals via AI</div></Card>
       <div className="assistant-side"><Card className="suggestion-panel"><div className="panel-kicker">START A CONVERSATION</div><h3>Suggested prompts</h3>{suggestions.map(s=><button key={s} onClick={()=>void ask(s)} disabled={busy}><span>{s}</span><ArrowUpRight size={16}/></button>)}</Card>
