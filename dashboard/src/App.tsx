@@ -15,7 +15,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
-import SupplyNetwork from './components/SupplyNetwork';
+import DeferredSupplyNetwork from './components/DeferredSupplyNetwork';
 import { ThinkingIndicator, ToolActivity } from './components/CopilotActivity';
 import { asNumber, compact, niceDate, previewData, statusClass,
   type AuditEvent, type DashboardData, type Inventory, type PurchaseOrder } from './data';
@@ -135,7 +135,7 @@ function Overview({data,navigate}: {data:DashboardData;navigate:(p:Page)=>void})
     </div>
     <div className="overview-grid">
       <Card className="network-panel"><div className="panel-head"><div><div className="panel-kicker">INTERACTIVE / 3D VIEW</div><h3>Supply network</h3><p>Explore connected suppliers around your ERP core.</p></div><button className="ghost-button" onClick={()=>navigate('network')}>Explore <ArrowUpRight size={16}/></button></div>
-        <SupplyNetwork suppliers={data.suppliers}/></Card>
+        <DeferredSupplyNetwork suppliers={data.suppliers}/></Card>
       <Card className="priority-panel"><div className="panel-head"><div><div className="panel-kicker">AUTOMATED / BUSINESS RULES</div><h3>Priority signals</h3><p>Products at or below reorder threshold.</p></div><span className="count-chip">{risk.length} ALERTS</span></div>
         <div className="priority-list">{risk.slice(0,4).map((item,i)=><div className="priority-row" key={item.sku}><span className={`priority-number ${i<2?'high':''}`}>0{i+1}</span><div><strong>{item.name}</strong><small>{item.sku} · {item.supplier_name}</small></div><div className="priority-qty"><b>{item.suggested_quantity}</b><span>UNITS</span></div></div>)}</div>
         <button className="panel-action" onClick={()=>navigate('inventory')}>View all inventory signals <ArrowRight size={16}/></button>
@@ -183,7 +183,7 @@ function ProcurementPage({data,search}:{data:DashboardData;search:string}) {
 }
 function NetworkPage({data}:{data:DashboardData}) {
   return <motion.div className="page" {...fadeUp}><SectionHeading kicker="SYSTEMS / CONNECTIVITY" title="Connected by design." caption="An abstract 3D relationship view of your ERP core and supplier ecosystem. Nodes are conceptual, not geographic coordinates."/>
-    <div className="network-page-grid"><Card className="network-showcase"><SupplyNetwork suppliers={data.suppliers} large/></Card>
+    <div className="network-page-grid"><Card className="network-showcase"><DeferredSupplyNetwork suppliers={data.suppliers} large/></Card>
       <Card className="supplier-list"><div className="panel-kicker">UPSTREAM / PARTNERS</div><h3>Supplier directory</h3><p>{data.suppliers.length} relationships in this fictional supply network.</p>
         {data.suppliers.map((s,i)=><div className="supplier-row" key={s.code}><span className="supplier-icon" style={{color:['#6c9dfb','#ae88ff','#45decf'][i%3]}}><Globe2 size={20}/></span><div><strong>{s.name}</strong><small>{s.city} · {s.code}</small></div><span>{s.lead_time_days}d <small>LEAD</small></span></div>)}
         <div className="security-note"><Radio size={18}/> All nodes display your database's fictional suppliers.</div>

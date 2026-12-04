@@ -142,3 +142,16 @@
 @media (prefers-reduced-motion: reduce) {
   .copilot-thinking-icon, .copilot-thinking-dots i, .copilot-thinking-progress::after { animation: none !important; }
 }
+
+
+/* Phase 5: keep layout stable while the WebGL / Three.js chunk loads on demand. */
+.network-deferred-host { min-width: 0; }
+.network-deferred-placeholder { align-items: center; justify-content: center; gap: 9px; text-align: center; }
+.network-deferred-placeholder > strong { position: relative; z-index: 1; font: 600 13px 'Space Grotesk', sans-serif; color: #e2dbff; }
+.network-deferred-placeholder > span { position: relative; z-index: 1; font-size: 10px; color: #8c98b3; }
+.network-deferred-glow { width: 74px; height: 74px; position: absolute; border-radius: 50%; background: #7f6fe2; filter: blur(55px); opacity: .2; pointer-events: none; }
+.network-deferred-ring { width: 65px; height: 65px; border: 1px solid #665d9f; border-radius: 50%; display: grid; place-items: center; position: relative; animation: deferred-network-spin 6s linear infinite; }
+.network-deferred-ring::before { content: ''; position: absolute; inset: 8px; border: 1px dashed #3d9a9e; border-radius: 50%; }
+.network-deferred-ring span { width: 20px; height: 20px; border-radius: 50%; background: #6155b5; box-shadow: 0 0 18px #8d7fe45e; }
+@keyframes deferred-network-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .network-deferred-ring { animation: none; } }
